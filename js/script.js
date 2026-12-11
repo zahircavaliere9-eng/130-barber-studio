@@ -1,7 +1,7 @@
 (function(){
   var WA_NUMBER = "18292865051";
   // URL de Google Apps Script (termina en /exec). Vacía = la reserva se envía por WhatsApp.
-  var BOOKING_URL = "";
+  var BOOKING_URL = "https://script.google.com/macros/s/AKfycbzj9-pfsPFk6S27e8x19vBA3pAqlAMjQcxTBMN0_bFdacKeGAURzng_lWECBNCEcwMKfw/exec";
   var ADDRESS = "C. Cuba #130, Santiago";
   var IMG = {"local": "assets/local.jpg", "c1": "assets/c1.jpg", "c2": "assets/c2.jpg", "c4": "assets/c4.jpg", "antes": "assets/antes.jpg", "dsp": "assets/dsp.jpg", "logo": "assets/logo.jpg"};
   var SERVICES = [

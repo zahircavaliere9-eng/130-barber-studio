@@ -69,6 +69,15 @@ form{display:grid;gap:1rem}
 label{display:grid;gap:.35rem;font-weight:500}
 select,input[type=text]{width:100%;padding:.85rem .8rem;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:2px}
 input::placeholder{color:var(--muted);opacity:1}
+[hidden]{display:none!important}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+select,input[type=tel]{width:100%;padding:.85rem .8rem;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:2px}
+.btn:disabled{opacity:.6;cursor:wait}
+.done{padding:1.4rem;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--accent)}
+.done h3{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;font-size:1.5rem;line-height:1.15;margin:0 0 .6rem}
+.done p{margin:0 0 1rem}
+.done .acts{display:grid;gap:.6rem;max-width:none}
+.done:focus{outline:none}
 .opt{font-weight:400;color:var(--muted);font-size:.9rem}
 .pick{border:0;margin:0;padding:0;min-width:0}
 .pick legend{font-weight:500;padding:0;margin-bottom:.35rem}

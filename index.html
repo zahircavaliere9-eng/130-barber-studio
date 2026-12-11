@@ -58,12 +58,15 @@
         <label>Barbero<select id="f-bar"><option>Cualquier barbero</option><option>Yomeury</option></select></label>
         <fieldset class="pick"><legend>Día</legend><div class="days" id="f-days"></div></fieldset>
         <fieldset class="pick"><legend>Hora</legend><div class="times" id="f-times"></div></fieldset>
-        <label><span>Tu nombre <span class="opt">(opcional)</span></span><input type="text" id="f-name" autocomplete="given-name" maxlength="40" placeholder="Ej.: Carlos"></label>
+        <label><span>Tu nombre <span class="opt" id="name-opt">(opcional)</span></span><input type="text" id="f-name" autocomplete="given-name" maxlength="40" placeholder="Ej.: Carlos"></label>
+        <label id="phone-wrap" hidden><span>Tu teléfono <span class="opt">(para confirmarte)</span></span><input type="tel" id="f-phone" autocomplete="tel-national" inputmode="tel" maxlength="20" placeholder="Ej.: 809 555 1234"></label>
+        <input type="text" id="f-web" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="msg" id="msg" aria-live="polite">Tu mensaje aparecerá aquí.</div>
         <p class="err" id="err" role="alert"></p>
-        <button class="btn" type="submit">Enviar por WhatsApp</button>
-        <p class="note">El negocio te confirma la cita por WhatsApp. Esta página no revisa si el horario está libre.</p>
+        <button class="btn" type="submit" id="f-send">Enviar por WhatsApp</button>
+        <p class="note" id="note">El negocio te confirma la cita por WhatsApp. Esta página no revisa si el horario está libre.</p>
       </form>
+      <div class="done" id="done" hidden tabindex="-1"></div>
     </section>
   </div>
 

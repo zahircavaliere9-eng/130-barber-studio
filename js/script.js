@@ -1,5 +1,8 @@
 (function(){
   var WA_NUMBER = "18292865051";
+  // URL de Google Apps Script (termina en /exec). Vacía = la reserva se envía por WhatsApp.
+  var BOOKING_URL = "";
+  var ADDRESS = "C. Cuba #130, Santiago";
   var IMG = {"local": "assets/local.jpg", "c1": "assets/c1.jpg", "c2": "assets/c2.jpg", "c4": "assets/c4.jpg", "antes": "assets/antes.jpg", "dsp": "assets/dsp.jpg", "logo": "assets/logo.jpg"};
   var SERVICES = [
     {n:"Corte difuminado", p:"RD$ 400"},
@@ -67,38 +70,102 @@
     daysEl.appendChild(lab);
   }
 
+  var BOOKING = !!BOOKING_URL, req = 0;
+  function barberVal(){ var b = $("f-bar").value; return b === "Cualquier barbero" ? "" : b; }
+  function iso(){ return picked._date.toISOString().slice(0, 10); }
+  function longDate(){ return picked._date.toLocaleDateString("es-DO",{timeZone:"UTC",weekday:"long",day:"numeric",month:"long"}); }
+  function hint(t){ timesEl.innerHTML = ""; var p = document.createElement("p"); p.className = "hint"; p.textContent = t; timesEl.appendChild(p); }
+  function addTime(m){
+    var lab = document.createElement("label"); lab.className = "chip";
+    lab.innerHTML = '<input type="radio" name="time"><span></span>';
+    lab.firstChild.value = fmt(m); lab.firstChild.dataset.min = m; lab.lastChild.textContent = fmt(m);
+    timesEl.appendChild(lab);
+  }
   function fillTimes(){
-    timesEl.innerHTML = "";
-    if(!picked){ timesEl.innerHTML = '<p class="hint">Elige un día primero.</p>'; return; }
+    req++;
+    if(!picked){ hint("Elige un día primero."); return; }
     var h = H[picked._wd];
-    if(!h){ timesEl.innerHTML = '<p class="hint">Los domingos, consulta por WhatsApp.</p>'; return; }
-    for(var m = firstSlot(h, picked._today); m <= h[1] - 30; m += 30){
-      var lab = document.createElement("label"); lab.className = "chip";
-      lab.innerHTML = '<input type="radio" name="time"><span></span>';
-      lab.firstChild.value = fmt(m); lab.lastChild.textContent = fmt(m);
-      timesEl.appendChild(lab);
-    }
+    if(!h){ hint("Los domingos, consulta por WhatsApp."); return; }
+    if(!BOOKING){ timesEl.innerHTML = ""; for(var m = firstSlot(h, picked._today); m <= h[1] - 30; m += 30){ addTime(m); } return; }
+    // Modo reservas: preguntar a Google cuáles horas están libres
+    var id = req;
+    hint("Buscando horas libres…");
+    fetch(BOOKING_URL + "?accion=horas&dia=" + iso() + "&barbero=" + encodeURIComponent(barberVal()))
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if(id !== req) return;
+        if(!d.ok) throw new Error(d.error);
+        if(!d.horas.length){ hint("No quedan horas libres este día. Prueba otro día."); return; }
+        timesEl.innerHTML = ""; d.horas.forEach(addTime);
+      })
+      .catch(function(){ if(id === req) hint("No pudimos ver las horas libres. Intenta otra vez o escríbenos por WhatsApp."); });
   }
   function timeValue(){ var t = timesEl.querySelector("input:checked"); return t ? t.value : ""; }
   function message(){
     var s = SERVICES[sel.value], bar = $("f-bar").value, name = $("f-name").value.trim(), time = timeValue();
     var t = (name ? "Hola, soy " + name + ". Quiero reservar " : "Hola, quiero reservar ") + s.n.toLowerCase() + (bar === "Cualquier barbero" ? "" : " con " + bar);
-    if(picked){ t += " el " + picked._date.toLocaleDateString("es-DO",{timeZone:"UTC",weekday:"long",day:"numeric",month:"long"}); }
+    if(picked){ t += " el " + longDate(); }
     if(time){ t += " a las " + time; }
     return t + "." + (picked && !time ? " ¿Tienen disponibilidad?" : "");
   }
-  function build(){ $("msg").textContent = message(); $("err").textContent = ""; }
+  function viaWhatsApp(){ return !BOOKING || (picked && !H[picked._wd]); }
+  function build(){
+    $("msg").textContent = message(); $("err").textContent = "";
+    $("msg").hidden = !viaWhatsApp();
+    if(BOOKING){ $("f-send").textContent = viaWhatsApp() ? "Consultar por WhatsApp" : "Reservar cita"; }
+  }
+  function showDone(d, name){
+    var s = SERVICES[sel.value], when = longDate() + " a las " + fmt(d.min), done = $("done");
+    done.innerHTML = '<h3></h3><p></p><div class="acts"><a class="btn" target="_blank" rel="noopener">Escribir por WhatsApp</a><button type="button" class="btn ghost">Hacer otra reserva</button></div>';
+    done.querySelector("h3").textContent = "¡Listo, " + name + "! Tu cita está reservada";
+    done.querySelector("p").textContent = s.n + ", el " + when + (d.barbero ? " con " + d.barbero : "") + ". Te esperamos en " + ADDRESS + ".";
+    done.querySelector("a").href = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent("Hola, soy " + name + ". Reservé " + s.n.toLowerCase() + " para el " + when + " desde la página.");
+    done.querySelector("button").addEventListener("click", function(){
+      done.hidden = true; $("form").hidden = false; picked = null;
+      daysEl.querySelectorAll("input").forEach(function(x){ x.checked = false; });
+      fillTimes(); build(); $("reservar").scrollIntoView();
+    });
+    $("form").hidden = true; done.hidden = false; done.focus();
+  }
+  function book(){
+    var t = timesEl.querySelector("input:checked"), name = $("f-name").value.trim(), phone = $("f-phone").value, err = $("err"), btn = $("f-send");
+    if(!t){ err.textContent = "Elige la hora de tu cita."; return; }
+    if(name.length < 2){ err.textContent = "Escribe tu nombre."; $("f-name").focus(); return; }
+    if(phone.replace(/\D/g, "").length < 10){ err.textContent = "Escribe tu teléfono, por ejemplo 809 555 1234."; $("f-phone").focus(); return; }
+    btn.disabled = true; btn.textContent = "Reservando…";
+    fetch(BOOKING_URL, {method: "POST", body: JSON.stringify({
+      servicio: SERVICES[sel.value].n, barbero: barberVal(), dia: iso(), min: Number(t.dataset.min),
+      nombre: name, telefono: phone, web: $("f-web").value
+    })})
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        btn.disabled = false; btn.textContent = "Reservar cita";
+        if(d.ok){ showDone(d, name); return; }
+        err.textContent = {
+          ocupada: "Esa hora se acaba de ocupar. Elige otra.",
+          limite: "Ya tienes citas reservadas con ese número. Escríbenos por WhatsApp para cambiarlas.",
+          datos: "Revisa tu nombre y tu teléfono (número de República Dominicana)."
+        }[d.error] || "No se pudo reservar. Intenta otra vez o escríbenos por WhatsApp.";
+        if(d.error === "ocupada"){ fillTimes(); }
+      })
+      .catch(function(){ btn.disabled = false; btn.textContent = "Reservar cita"; err.textContent = "No pudimos conectar. Intenta otra vez o escríbenos por WhatsApp."; });
+  }
   sel.addEventListener("change", function(){ mark(); build(); });
-  $("f-bar").addEventListener("change", build);
+  $("f-bar").addEventListener("change", function(){ if(BOOKING && picked){ fillTimes(); } build(); });
   $("f-name").addEventListener("input", build);
   daysEl.addEventListener("change", function(e){ picked = e.target; fillTimes(); build(); });
   timesEl.addEventListener("change", build);
   $("form").addEventListener("submit", function(e){
     e.preventDefault();
     if(!picked){ $("err").textContent = "Elige el día de tu cita."; return; }
+    if(!viaWhatsApp()){ book(); return; }
     if(!timeValue() && H[picked._wd]){ $("err").textContent = "Elige la hora de tu cita."; return; }
     window.open("https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(message()), "_blank", "noopener");
   });
+  if(BOOKING){
+    $("phone-wrap").hidden = false; $("name-opt").textContent = "";
+    $("note").textContent = "Tu cita queda reservada al instante. Si necesitas cambiarla o cancelarla, escríbenos por WhatsApp.";
+  }
   fillTimes(); mark(); build();
 
   var ba = $("ba");

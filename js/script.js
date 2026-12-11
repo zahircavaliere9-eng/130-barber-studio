@@ -114,12 +114,35 @@
     $("msg").hidden = !viaWhatsApp();
     if(BOOKING){ $("f-send").textContent = viaWhatsApp() ? "Consultar por WhatsApp" : "Reservar cita"; }
   }
+  // "Añadir a mi calendario": Google Calendar en Android/PC, archivo .ics en iPhone
+  var SLOT = 30, RD_OFFSET = 4; // República Dominicana = UTC-4 todo el año
+  function stamp(y, mo, da, min, utc){
+    var t = new Date(Date.UTC(y, mo - 1, da, 0, min + (utc ? RD_OFFSET * 60 : 0)));
+    return t.toISOString().slice(0, 19).replace(/[-:]/g, "") + (utc ? "Z" : "");
+  }
+  function calendarLink(svc, dia, min, barbero){
+    var p = dia.split("-").map(Number), title = svc + " en 130 Barber Studio" + (barbero ? " con " + barbero : "");
+    var place = ADDRESS + ", República Dominicana", info = "Para cambiar o cancelar: https://wa.me/" + WA_NUMBER;
+    if(/iPhone|iPad|iPod/.test(navigator.userAgent)){
+      var ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//130 Barber Studio//Reservas//ES","BEGIN:VEVENT",
+        "UID:" + dia + "-" + min + "-" + Date.now() + "@130barberstudio","DTSTAMP:" + new Date().toISOString().replace(/[-:]|\.\d{3}/g, ""),
+        "DTSTART:" + stamp(p[0], p[1], p[2], min, true),"DTEND:" + stamp(p[0], p[1], p[2], min + SLOT, true),
+        "SUMMARY:" + title,"LOCATION:" + place.replace(/,/g, "\\,"),"DESCRIPTION:" + info,
+        "BEGIN:VALARM","TRIGGER:-PT1H","ACTION:DISPLAY","DESCRIPTION:" + title,"END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+      return {href: "data:text/calendar;charset=utf-8," + encodeURIComponent(ics), download: "cita-130-barber-studio.ics"};
+    }
+    return {href: "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(title) +
+      "&dates=" + stamp(p[0], p[1], p[2], min) + "/" + stamp(p[0], p[1], p[2], min + SLOT) + "&ctz=" + TZ +
+      "&location=" + encodeURIComponent(place) + "&details=" + encodeURIComponent(info)};
+  }
   function showDone(d, name){
     var s = SERVICES[sel.value], when = longDate() + " a las " + fmt(d.min), done = $("done");
-    done.innerHTML = '<h3></h3><p></p><div class="acts"><a class="btn" target="_blank" rel="noopener">Escribir por WhatsApp</a><button type="button" class="btn ghost">Hacer otra reserva</button></div>';
+    done.innerHTML = '<h3></h3><p></p><div class="acts"><a class="btn cal" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>Añadir a mi calendario</a><a class="btn ghost wa" target="_blank" rel="noopener">Escribir por WhatsApp</a><button type="button" class="btn ghost">Hacer otra reserva</button></div>';
+    var cal = calendarLink(s.n, iso(), d.min, d.barbero), ca = done.querySelector(".cal");
+    ca.href = cal.href; if(cal.download){ ca.setAttribute("download", cal.download); ca.removeAttribute("target"); }
     done.querySelector("h3").textContent = "¡Listo, " + name + "! Tu cita está reservada";
     done.querySelector("p").textContent = s.n + ", el " + when + (d.barbero ? " con " + d.barbero : "") + ". Te esperamos en " + ADDRESS + ".";
-    done.querySelector("a").href = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent("Hola, soy " + name + ". Reservé " + s.n.toLowerCase() + " para el " + when + " desde la página.");
+    done.querySelector(".wa").href = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent("Hola, soy " + name + ". Reservé " + s.n.toLowerCase() + " para el " + when + " desde la página.");
     done.querySelector("button").addEventListener("click", function(){
       done.hidden = true; $("form").hidden = false; picked = null;
       daysEl.querySelectorAll("input").forEach(function(x){ x.checked = false; });
@@ -185,4 +208,17 @@
     if(nx){ $("st-sub").textContent = "Abre mañana a las " + fmt(nx[0]); }
   }
   $("wa-num").href = "https://wa.me/" + WA_NUMBER;
+  document.querySelectorAll(".wa-link").forEach(function(a){ a.href = "https://wa.me/" + WA_NUMBER; a.target = "_blank"; a.rel = "noopener"; });
+
+  // Botón flotante de WhatsApp: se esconde mientras el cliente llena la reserva
+  var wf = $("wa-float");
+  wf.href = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent("Hola, tengo una pregunta.");
+  if("IntersectionObserver" in window){
+    new IntersectionObserver(function(es){ wf.classList.toggle("away", es[0].isIntersecting); }, {rootMargin: "-20% 0px -20% 0px"}).observe($("reservar"));
+    // Animación suave: las secciones aparecen al bajar
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, {rootMargin: "0px 0px -8% 0px"});
+    document.querySelectorAll("main section, .end").forEach(function(el){ el.classList.add("rv"); io.observe(el); });
+  }
 })();

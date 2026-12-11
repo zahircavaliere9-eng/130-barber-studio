@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>130 Barber Studio: servicios, precios y reservas</title>
-<meta name="description" content="Barbería en C. Cuba #130, Santiago de los Caballeros. Corte, difuminado, barba y color. Mira servicios y horario, y reserva tu cita por WhatsApp.">
+<meta name="description" content="Barbería en C. Cuba #130, Santiago de los Caballeros. Corte, difuminado, barba y color. Mira servicios, precios y horario, y reserva tu cita en línea.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="assets/logo.jpg">
 <link rel="apple-touch-icon" href="assets/logo.jpg">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_DO">
 <meta property="og:title" content="130 Barber Studio">
-<meta property="og:description" content="Servicios, horario y reserva tu cita por WhatsApp. C. Cuba #130, Santiago.">
+<meta property="og:description" content="Servicios, horario y reserva tu cita en línea. C. Cuba #130, Santiago.">
 <meta property="og:url" content="https://zahircavaliere9-eng.github.io/130-barber-studio/">
 <meta property="og:image" content="https://zahircavaliere9-eng.github.io/130-barber-studio/assets/local.jpg">
 <link rel="preload" as="image" href="assets/local.jpg">
@@ -19,6 +19,31 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
+<script>document.documentElement.classList.add("js")</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BarberShop",
+  "name": "130 Barber Studio",
+  "url": "https://zahircavaliere9-eng.github.io/130-barber-studio/",
+  "image": "https://zahircavaliere9-eng.github.io/130-barber-studio/assets/local.jpg",
+  "logo": "https://zahircavaliere9-eng.github.io/130-barber-studio/assets/logo.jpg",
+  "telephone": "+1-829-286-5051",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "C. Cuba #130",
+    "addressLocality": "Santiago de los Caballeros",
+    "addressRegion": "Santiago",
+    "addressCountry": "DO"
+  },
+  "hasMap": "https://maps.google.com/maps?cid=16345043158452533752",
+  "openingHoursSpecification": [
+    {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday"], "opens": "09:30", "closes": "19:00"},
+    {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Friday","Saturday"], "opens": "09:30", "closes": "21:00"}
+  ],
+  "sameAs": ["https://www.instagram.com/130barberstudio/"]
+}
+</script>
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -93,6 +118,18 @@
     </div>
   </section>
 
+  <section id="faq">
+    <h2>Preguntas frecuentes</h2>
+    <div class="faq">
+      <details><summary>¿Cómo reservo mi cita?</summary><p>En <a href="#reservar">Reserva tu cita</a>: elige el servicio, el día y una de las horas libres, y escribe tu nombre y teléfono. La cita queda reservada al instante.</p></details>
+      <details><summary>¿Puedo cambiar o cancelar mi cita?</summary><p>Sí. Escríbenos por <a class="wa-link" href="#">WhatsApp</a> y te la cambiamos o cancelamos.</p></details>
+      <details><summary>¿Con cuántos días de anticipación puedo reservar?</summary><p>Puedes reservar desde hoy hasta 14 días antes.</p></details>
+      <details><summary>¿Puedo elegir mi barbero?</summary><p>Sí, en el formulario eliges el barbero. Si te da igual, deja "Cualquier barbero" y te salen más horas libres.</p></details>
+      <details><summary>¿Abren los domingos?</summary><p>Los domingos consulta por <a class="wa-link" href="#">WhatsApp</a>.</p></details>
+      <details><summary>¿Cómo me acuerdo de la cita?</summary><p>Al reservar, toca "Añadir a mi calendario" y tu celular te avisa antes de la cita.</p></details>
+    </div>
+  </section>
+
   <section>
     <h2>Visítanos</h2>
     <div class="info">
@@ -124,6 +161,10 @@
   <a class="btn" href="https://maps.google.com/maps?cid=16345043158452533752" target="_blank" rel="noopener">Cómo llegar</a>
   <p class="foot">Página de demostración para mostrar cómo se vería el código QR en la barbería.</p>
 </div>
+
+<a class="wa-float" id="wa-float" href="#" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.500a8.500 8.500 0 0 1-12.600 7.400L3 20l1.200-5.200A8.500 8.500 0 1 1 21 11.500z"/></svg>
+</a>
 
 <script src="js/script.js"></script>
 </body>
